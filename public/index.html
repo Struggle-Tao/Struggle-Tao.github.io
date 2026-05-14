@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物店管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .main-container {
+            display: none;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        .sidebar {
+            background: linear-gradient(180deg, #4a69bd 0%, #1e3799 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .nav-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        .nav-item.active {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+        .content-area {
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .table-hover tbody tr:hover {
+            background-color: rgba(102, 126, 234, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        .clickable-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .clickable-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .cashier-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .product-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .product-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .product-image-container {
+            width: 100%;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .product-grid-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .product-grid-placeholder {
+            font-size: 48px;
+            color: #ccc;
+        }
+        .product-info {
+            text-align: center;
+        }
+        
+        /* 优化模态框样式 */
+        .modal-content {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.98);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            border: none;
+            padding: 20px 25px;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+        
+        .modal-body {
+            padding: 30px 25px;
+            background: white;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .modal-footer {
+            background: #f8f9fa;
+            border-radius: 0 0 20px 20px;
+            border: none;
+            padding: 20px 25px;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            transform: translateY(-1px);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .btn {
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .btn-outline-secondary {
+            border: 2px solid #6c757d;
+            color: #6c757d;
+        }
+        
+        .btn-outline-secondary:hover {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .input-group .btn {
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .input-group .form-control {
+            border-radius: 12px 0 0 12px;
+        }
+        
+        /* 图片预览样式 */
+        #imagePreview img {
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        #imagePreview img:hover {
+            transform: scale(1.05);
+        }
+        
+        /* 条码显示样式 */
+        #barcodeDisplay {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px dashed #dee2e6;
+        }
+        
+        /* 文件输入样式 */
+        input[type="file"] {
+            border: 2px dashed #667eea;
+            background: #f8f9ff;
+            cursor: pointer;
+        }
+        
+        input[type="file"]:hover {
+            background: #e8f0ff;
+            border-color: #764ba2;
+        }
+        
+        /* 动画效果 */
+        .modal.fade .modal-dialog {
+            transition: transform 0.3s ease-out;
+            transform: translate(0, -50px);
+        }
+        
+        .modal.show .modal-dialog {
+            transform: translate(0, 0);
+        }
+        
+        /* 响应式优化 */
+        @media (max-width: 768px) {
+            .modal-content {
+                margin: 15px;
+                border-radius: 15px;
+            }
+            
+            .modal-header {
+                padding: 15px 20px;
+                border-radius: 15px 15px 0 0;
+            }
+            
+            .modal-body {
+                padding: 20px 15px;
+            }
+            
+            .modal-footer {
+                padding: 15px 20px;
+                border-radius: 0 0 15px 15px;
+            }
+        }
+        .cart-item {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 10px 0;
+        }
+        .category-management {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        /* 会员等级行高亮样式 */
+        .member-row-premium {
+            background: linear-gradient(90deg, rgba(255,193,7,0.08) 0%, rgba(255,255,255,0) 100%) !important;
+            border-left: 4px solid #ffc107;
+        }
+        .member-row-vip {
+            background: linear-gradient(90deg, rgba(40,167,69,0.08) 0%, rgba(255,255,255,0) 100%) !important;
+            border-left: 4px solid #28a745;
+        }
+        .member-row-normal {
+            border-left: 4px solid #6c757d;
+        }
+        /* 会员等级徽章增强 */
+        .badge.bg-warning {
+            color: #856404 !important;
+            font-weight: 700;
+            font-size: 0.85em;
+        }
+        .badge.bg-success {
+            font-weight: 600;
+            font-size: 0.85em;
+        }
+        .badge.bg-primary {
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginPage" class="login-container position-absolute top-50 start-50 translate-middle w-50 p-5">
+        <div class="text-center mb-4">
+            <i class="bi bi-shop display-1 text-primary"></i>
+            <h2 class="mt-3">宠物店管理系统</h2>
+            <p class="text-muted">请登录以继续</p>
+        </div>
+        <form id="loginForm">
+            <div class="mb-3">
+                <label for="username" class="form-label">用户名</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="username" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">密码</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                <i class="bi bi-box-arrow-in-right me-2"></i>登录
+            </button>
+        </form>
+        <div class="text-center mt-3">
+            <small class="text-muted">默认账号: admin / password</small>
+        </div>
+    </div>
+
+    <!-- 主页面 -->
+    <div id="mainPage" class="main-container">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- 侧边栏 -->
+                <div class="col-md-2 sidebar p-3">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-shop display-4"></i>
+                        <h5 class="mt-2">宠物店管理</h5>
+                    </div>
+                    <nav class="nav flex-column">
+                        <div class="nav-item active p-3 mb-2" onclick="showDashboard()">
+                            <i class="bi bi-speedometer2 me-2"></i>仪表盘
+                        </div>
+                        <div class="nav-item p-3 mb-2" onclick="showProducts()">
+                            <i class="bi bi-box-seam me-2"></i>商品管理
+                        </div>
+                        <div class="nav-item p-3 mb-2" onclick="showCategories()">
+                            <i class="bi bi-tags me-2"></i>分类管理
+                        </div>
+                        <div class="nav-item p-3 mb-2" onclick="showCashier()">
+                            <i class="bi bi-cash-stack me-2"></i>销售收银
+                        </div>
+                        <div class="nav-item p-3 mb-2" onclick="showSales()">
+                            <i class="bi bi-cart-check me-2"></i>销售记录
+                        </div>
+                        <div class="nav-item p-3 mb-2" onclick="showMembers()">
+                            <i class="bi bi-people me-2"></i>会员中心
+                        </div>
+                        <div class="nav-item p-3 mb-2" onclick="showStats()">
+                            <i class="bi bi-graph-up me-2"></i>统计分析
+                        </div>
+                        <div class="nav-item p-3 mb-2" onclick="showSystem()">
+                            <i class="bi bi-gear me-2"></i>系统管理
+                        </div>
+                        <div class="nav-item p-3 mb-2 mt-4" onclick="logout()">
+                            <i class="bi bi-box-arrow-left me-2"></i>退出登录
+                        </div>
+                    </nav>
+                </div>
+
+                <!-- 内容区域 -->
+                <div class="col-md-10 content-area">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 id="pageTitle">仪表盘</h3>
+                        <div>
+                            <span class="me-3">欢迎, <span id="currentUser">admin</span></span>
+                            <button class="btn btn-outline-primary btn-sm" onclick="logout()">
+                                <i class="bi bi-box-arrow-left"></i> 退出
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 仪表盘内容 -->
+                    <div id="dashboardContent">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5>店铺总览</h5>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary me-2" onclick="refreshDashboard()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>刷新
+                                </button>
+                                <span class="badge bg-success" id="lastUpdate">刚刚更新</span>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card stat-card clickable-card" onclick="showProducts()">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="card-subtitle mb-2">总商品数</h6>
+                                                <h3 class="card-title" id="totalProducts">0</h3>
+                                                <small class="text-white-50">点击查看详情</small>
+                                            </div>
+                                            <i class="bi bi-box-seam display-4 opacity-50"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stat-card clickable-card" onclick="showSales()">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="card-subtitle mb-2">总销售额</h6>
+                                                <h3 class="card-title" id="totalRevenue">¥0</h3>
+                                                <small class="text-white-50">点击查看详情</small>
+                                            </div>
+                                            <i class="bi bi-currency-yen display-4 opacity-50"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stat-card clickable-card" onclick="showMembers()">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="card-subtitle mb-2">会员数量</h6>
+                                                <h3 class="card-title" id="totalMembers">0</h3>
+                                                <small class="text-white-50">点击查看详情</small>
+                                            </div>
+                                            <i class="bi bi-people display-4 opacity-50"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stat-card clickable-card" onclick="showSales()">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="card-subtitle mb-2">今日销售</h6>
+                                                <h3 class="card-title" id="todaySales">0</h3>
+                                                <small class="text-white-50">点击查看详情</small>
+                                            </div>
+                                            <i class="bi bi-calendar-day display-4 opacity-50"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>销售分类统计</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="salesChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>库存预警</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="lowStockAlert"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 商品管理内容 -->
+                    <div id="productsContent" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5>商品管理</h5>
+                                    <div>
+                                        <button class="btn btn-success me-2" onclick="showImportModal()">
+                                            <i class="bi bi-upload me-2"></i>批量导入
+                                        </button>
+                                        <button class="btn btn-info me-2" onclick="exportProducts()">
+                                            <i class="bi bi-download me-2"></i>批量导出
+                                        </button>
+                                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal">
+                                            <i class="bi bi-plus-circle me-2"></i>添加商品
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- 搜索和筛选 -->
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="productSearchInput" placeholder="搜索商品名称...">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" id="categoryFilter" onchange="filterProducts()">
+                                            <option value="">所有分类</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" id="sortBy" onchange="sortProducts()">
+                                            <option value="name">按名称</option>
+                                            <option value="price">按价格</option>
+                                            <option value="stock">按库存</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" id="sortOrder" onchange="sortProducts()">
+                                            <option value="asc">升序</option>
+                                            <option value="desc">降序</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-outline-primary w-100" onclick="resetFilters()">
+                                            <i class="bi bi-arrow-clockwise me-2"></i>重置筛选
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>图片</th>
+                                                <th>商品名称</th>
+                                                <th>分类</th>
+                                                <th>价格</th>
+                                                <th>库存</th>
+                                                <th>条码</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="productsTable"></tbody>
+                                    </table>
+                                </div>
+                                <!-- 分页 -->
+                                <nav aria-label="商品分页">
+                                    <ul class="pagination justify-content-center" id="productsPagination"></ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 销售记录内容 -->
+                    <div id="salesContent" style="display: none;">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5>销售记录</h5>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#saleModal">
+                                    <i class="bi bi-plus-circle me-2"></i>记录销售
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>商品名称</th>
+                                                <th>数量</th>
+                                                <th>总价</th>
+                                                <th>销售时间</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="salesTable"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 会员中心内容 -->
+                    <div id="membersContent" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5>会员管理</h5>
+                                    <div>
+                                        <button class="btn btn-success me-2" onclick="exportMembers()">
+                                            <i class="bi bi-download me-2"></i>导出会员
+                                        </button>
+                                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#memberModal">
+                                            <i class="bi bi-plus-circle me-2"></i>添加会员
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- 搜索和筛选 -->
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="memberSearchInput" placeholder="搜索会员姓名、电话、邮箱...">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" id="memberLevelFilter" onchange="filterMembers()">
+                                            <option value="">所有等级</option>
+                                            <option value="普通">普通会员</option>
+                                            <option value="VIP">VIP会员</option>
+                                            <option value="高级VIP">高级VIP</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" id="memberSortBy" onchange="sortMembers()">
+                                            <option value="name">按姓名</option>
+                                            <option value="points">按积分</option>
+                                            <option value="join_date">按加入时间</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" id="memberSortOrder" onchange="sortMembers()">
+                                            <option value="asc">升序</option>
+                                            <option value="desc">降序</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-outline-primary w-100" onclick="resetMemberFilters()">
+                                            <i class="bi bi-arrow-clockwise me-2"></i>重置筛选
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- 会员统计 -->
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <div class="card bg-primary text-white">
+                                            <div class="card-body">
+                                                <h6 class="card-title">总会员数</h6>
+                                                <h3 id="totalMembersCount">0</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card bg-success text-white">
+                                            <div class="card-body">
+                                                <h6 class="card-title">VIP会员</h6>
+                                                <h3 id="vipMembersCount">0</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card bg-warning text-white">
+                                            <div class="card-body">
+                                                <h6 class="card-title">高级VIP</h6>
+                                                <h3 id="premiumVipCount">0</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card bg-info text-white">
+                                            <div class="card-body">
+                                                <h6 class="card-title">总积分</h6>
+                                                <h3 id="totalPoints">0</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>姓名</th>
+                                                <th>电话</th>
+                                                <th>邮箱</th>
+                                                <th>等级</th>
+                                                <th>积分</th>
+                                                <th>余额</th>
+                                                <th>折扣</th>
+                                                <th>加入时间</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="membersTable"></tbody>
+                                    </table>
+                                </div>
+                                <!-- 分页 -->
+                                <nav aria-label="会员分页">
+                                    <ul class="pagination justify-content-center" id="membersPagination"></ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统计分析内容 -->
+                    <div id="statsContent" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5>销售统计分析</h5>
+                                    <div>
+                                        <button class="btn btn-success me-2" onclick="exportStatsReport()">
+                                            <i class="bi bi-download me-2"></i>导出报表
+                                        </button>
+                                        <button class="btn btn-outline-primary" onclick="refreshStats()">
+                                            <i class="bi bi-arrow-clockwise me-2"></i>刷新数据
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- 统计概览 -->
+                                <div class="row mb-4">
+                                    <div class="col-md-3">
+                                        <div class="card bg-primary text-white">
+                                            <div class="card-body">
+                                                <h6 class="card-title">总销售额</h6>
+                                                <h3 id="statsTotalRevenue">¥0</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card bg-success text-white">
+                                            <div class="card-body">
+                                                <h6 class="card-title">总订单数</h6>
+                                                <h3 id="statsTotalOrders">0</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card bg-warning text-white">
+                                            <div class="card-body">
+                                                <h6 class="card-title">平均订单</h6>
+                                                <h3 id="statsAverageOrder">¥0</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card bg-info text-white">
+                                            <div class="card-body">
+                                                <h6 class="card-title">会员消费</h6>
+                                                <h3 id="statsMemberRevenue">¥0</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 时间范围选择 -->
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label">开始日期</label>
+                                        <input type="date" class="form-control" id="startDate">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">结束日期</label>
+                                        <input type="date" class="form-control" id="endDate">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">统计周期</label>
+                                        <select class="form-select" id="statsPeriod" onchange="updateStats()">
+                                            <option value="day">按日</option>
+                                            <option value="week">按周</option>
+                                            <option value="month">按月</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">&nbsp;</label>
+                                        <button class="btn btn-primary w-100" onclick="updateStats()">更新统计</button>
+                                    </div>
+                                </div>
+
+                                <!-- 图表区域 -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6>销售数量分类统计</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="categoryPieChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6>销售额分类对比</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="categoryBarChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-md-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6>销售趋势分析</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="revenueLineChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 排行榜 -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6>热销商品排行榜</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="topProductsChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6>会员消费排行榜</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>排名</th>
+                                                                <th>会员姓名</th>
+                                                                <th>消费金额</th>
+                                                                <th>订单数</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="memberRankingTable"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分类管理内容 -->
+                    <div id="categoriesContent" style="display: none;">
+                        <div class="category-management">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5>分类管理</h5>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                                    <i class="bi bi-plus-circle me-2"></i>添加分类
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>分类名称</th>
+                                            <th>描述</th>
+                                            <th>商品数量</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="categoriesTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 销售收银内容 -->
+                    <div id="cashierContent" style="display: none;">
+                        <div class="cashier-container">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5>商品列表</h5>
+                                    <div class="mb-3">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="productSearch" placeholder="搜索商品或输入条码...">
+                                            <button class="btn btn-outline-secondary" type="button" onclick="focusBarcodeScanner()">
+                                                <i class="bi bi-upc-scan"></i> 扫码
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="product-grid" id="productGrid"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <h5>购物车</h5>
+                                    <div id="cartItems" class="mb-3" style="max-height: 300px; overflow-y: auto;"></div>
+                                    <div class="border-top pt-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>商品数量:</span>
+                                            <span id="cartQuantity">0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>总金额:</span>
+                                            <span id="cartTotal">¥0.00</span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">支付方式</label>
+                                            <select class="form-select" id="paymentMethod">
+                                                <option value="现金">现金</option>
+                                                <option value="支付宝">支付宝</option>
+                                                <option value="微信">微信</option>
+                                                <option value="会员余额">会员余额</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">会员信息（可选）</label>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <input type="tel" class="form-control" id="memberPhone" placeholder="输入会员手机号">
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <input type="text" class="form-control" id="memberName" placeholder="输入会员姓名">
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">可输入手机号或姓名查找会员，支持模糊搜索</small>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">订单号</label>
+                                            <input type="text" class="form-control" id="orderNumber" readonly>
+                                        </div>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-success" onclick="processPayment()">
+                                                <i class="bi bi-cash-stack me-2"></i>完成支付
+                                            </button>
+                                            <button class="btn btn-info" onclick="printReceipt()">
+                                                <i class="bi bi-printer me-2"></i>打印小票
+                                            </button>
+                                            <button class="btn btn-warning" onclick="clearCart()">
+                                                <i class="bi bi-x-circle me-2"></i>清空购物车
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 系统管理内容 -->
+                    <div id="systemContent" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5>系统管理</h5>
+                                    <div>
+                                        <button class="btn btn-success me-2" onclick="backupData()">
+                                            <i class="bi bi-cloud-download me-2"></i>数据备份
+                                        </button>
+                                        <button class="btn btn-warning me-2" onclick="showRestoreModal()">
+                                            <i class="bi bi-cloud-upload me-2"></i>数据恢复
+                                        </button>
+                                        <button class="btn btn-outline-primary" onclick="refreshSystemData()">
+                                            <i class="bi bi-arrow-clockwise me-2"></i>刷新数据
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- 权限管理 -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header d-flex justify-content-between align-items-center">
+                                                <h6>用户管理</h6>
+                                                <span class="badge bg-primary">权限控制</span>
+                                            </div>
+                                            <div class="card-body">
+                                                <button class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#userModal">
+                                                    <i class="bi bi-person-plus me-2"></i>添加用户
+                                                </button>
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>用户名</th>
+                                                                <th>角色</th>
+                                                                <th>状态</th>
+                                                                <th>最后登录</th>
+                                                                <th>操作</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="usersTable"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6>系统设置</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label">库存预警阈值</label>
+                                                    <input type="number" class="form-control" id="stockThreshold" value="10">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">货币单位</label>
+                                                    <select class="form-select" id="currencyUnit">
+                                                        <option value="¥">人民币 (¥)</option>
+                                                        <option value="$">美元 ($)</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">税率设置 (%)</label>
+                                                    <input type="number" class="form-control" id="taxRate" value="0" min="0" max="100" step="0.1">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">UI主题</label>
+                                                    <select class="form-select" id="uiTheme" onchange="changeTheme()">
+                                                        <option value="light">浅色主题</option>
+                                                        <option value="dark">深色主题</option>
+                                                        <option value="auto">跟随系统</option>
+                                                    </select>
+                                                </div>
+                                                <button class="btn btn-primary" onclick="saveSystemSettings()">
+                                                    <i class="bi bi-save me-2"></i>保存设置
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 操作日志 -->
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="card">
+                                            <div class="card-header d-flex justify-content-between align-items-center">
+                                                <h6>操作日志</h6>
+                                                <div>
+                                                    <select class="form-select form-select-sm d-inline-block w-auto me-2" id="logTypeFilter" onchange="filterLogs()">
+                                                        <option value="">所有类型</option>
+                                                        <option value="商品管理">商品管理</option>
+                                                        <option value="会员管理">会员管理</option>
+                                                        <option value="销售管理">销售管理</option>
+                                                        <option value="系统管理">系统管理</option>
+                                                    </select>
+                                                    <button class="btn btn-sm btn-outline-danger" onclick="clearLogs()">
+                                                        <i class="bi bi-trash me-1"></i>清空日志
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                                    <table class="table table-sm table-hover">
+                                                        <thead class="table-light sticky-top">
+                                                            <tr>
+                                                                <th>时间</th>
+                                                                <th>用户</th>
+                                                                <th>操作类型</th>
+                                                                <th>操作内容</th>
+                                                                <th>IP地址</th>
+                                                                <th>状态</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="logsTable"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分类模态框 -->
+    <div class="modal fade" id="categoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="categoryModalTitle">添加分类</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="categoryForm">
+                        <div class="mb-3">
+                            <label class="form-label">分类名称</label>
+                            <input type="text" class="form-control" id="categoryName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">描述</label>
+                            <textarea class="form-control" id="categoryDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveCategory()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品模态框 -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalTitle">添加商品</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">商品名称</label>
+                                    <input type="text" class="form-control" id="productName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">分类</label>
+                                    <select class="form-select" id="productCategory" required></select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">价格</label>
+                                    <input type="number" step="0.01" class="form-control" id="productPrice" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">库存数量</label>
+                                    <input type="number" class="form-control" id="productStock" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">商品图片</label>
+                                    <input type="file" class="form-control" id="productImage" accept="image/*">
+                                    <div id="imagePreview" class="mt-2"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">条码</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="productBarcode" readonly>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="generateBarcode()">
+                                            <i class="bi bi-upc-scan"></i> 生成条码
+                                        </button>
+                                    </div>
+                                    <div id="barcodeDisplay" class="mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">描述</label>
+                            <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProduct()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量导入模态框 -->
+    <div class="modal fade" id="importModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">批量导入商品</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">选择CSV文件</label>
+                        <input type="file" class="form-control" id="importFile" accept=".csv">
+                    </div>
+                    <div class="alert alert-info">
+                        <h6>CSV文件格式说明：</h6>
+                        <p>请按照以下格式准备CSV文件：</p>
+                        <code>商品名称,分类,价格,库存数量,描述</code>
+                        <p class="mb-0">示例：猫粮,猫粮,89.90,50,优质成猫粮</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-success" onclick="importProducts()">导入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 销售模态框 -->
+    <div class="modal fade" id="saleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">记录销售</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="saleForm">
+                        <div class="mb-3">
+                            <label class="form-label">商品</label>
+                            <select class="form-select" id="saleProduct" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">数量</label>
+                            <input type="number" class="form-control" id="saleQuantity" min="1" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveSale()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 会员模态框 -->
+    <div class="modal fade" id="memberModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="memberModalTitle">添加会员</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="memberForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">姓名</label>
+                                    <input type="text" class="form-control" id="memberName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">电话</label>
+                                    <input type="tel" class="form-control" id="memberPhone" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">邮箱</label>
+                                    <input type="email" class="form-control" id="memberEmail" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">当前积分</label>
+                                    <input type="number" class="form-control" id="memberPoints" value="0" min="0">
+                                    <small class="text-muted">1元消费=1积分</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">账户余额</label>
+                                    <input type="number" class="form-control" id="memberBalance" value="0" min="0" step="0.01">
+                                    <small class="text-muted">会员账户余额（元）</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">会员等级</label>
+                                    <select class="form-select" id="memberLevel" onchange="updateMemberDiscount()">
+                                        <option value="普通">普通会员</option>
+                                        <option value="VIP">VIP会员</option>
+                                        <option value="高级VIP">高级VIP</option>
+                                    </select>
+                                    <small class="text-muted">可手动设置等级，或根据积分自动设置</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">会员折扣</label>
+                                    <input type="number" class="form-control" id="memberDiscount" value="1.0" min="0.5" max="1.0" step="0.05" readonly>
+                                    <small class="text-muted">根据等级自动设置</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">积分调整</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="pointsAdjust" placeholder="输入调整积分（正数增加，负数扣减）">
+                                <button class="btn btn-outline-secondary" type="button" onclick="adjustMemberPoints()">
+                                    调整积分
+                                </button>
+                            </div>
+                            <small class="text-muted">手动调整会员积分（奖励或扣减）</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">账户充值</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="balanceRecharge" placeholder="输入充值金额" min="0" step="0.01">
+                                <button class="btn btn-success" type="button" onclick="rechargeMemberBalance()">
+                                    充值
+                                </button>
+                            </div>
+                            <small class="text-muted">为会员账户充值（元）</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveMember()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分类模态框 -->
+    <div class="modal fade" id="categoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">添加分类</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="categoryForm">
+                        <div class="mb-3">
+                            <label class="form-label">分类名称</label>
+                            <input type="text" class="form-control" id="categoryName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">描述</label>
+                            <textarea class="form-control" id="categoryDescription"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveCategory()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户模态框 -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">添加用户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <div class="mb-3">
+                            <label class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="newUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">密码</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">角色</label>
+                            <select class="form-select" id="userRole" required>
+                                <option value="admin">管理员</option>
+                                <option value="manager">店长</option>
+                                <option value="staff">店员</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveUser()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据恢复模态框 -->
+    <div class="modal fade" id="restoreModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">数据恢复</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <h6>⚠️ 警告</h6>
+                        <p>数据恢复将覆盖当前所有数据，请确保已备份当前数据！</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">选择备份文件</label>
+                        <input type="file" class="form-control" id="restoreFile" accept=".json">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">备份文件信息</label>
+                        <div id="restoreFileInfo" class="text-muted small">请选择备份文件</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-warning" onclick="restoreData()">
+                        <i class="bi bi-exclamation-triangle me-2"></i>确认恢复
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自定义确认对话框 -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="confirmModalTitle">
+                        <i class="bi bi-question-circle text-primary me-2"></i>
+                        <span id="confirmTitleText">确认操作</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        <div id="confirmIcon" class="mb-3">
+                            <i class="bi bi-exclamation-triangle display-1 text-warning"></i>
+                        </div>
+                        <p id="confirmMessage" class="mb-0">确定要执行此操作吗？</p>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>取消
+                    </button>
+                    <button type="button" class="btn btn-primary" id="confirmButton">
+                        <i class="bi bi-check-circle me-1"></i>确认
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自定义提示对话框 -->
+    <div class="modal fade" id="alertModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="alertModalTitle">
+                        <i class="bi bi-info-circle text-info me-2"></i>
+                        <span id="alertTitleText">提示</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        <div id="alertIcon" class="mb-3">
+                            <i class="bi bi-check-circle display-1 text-success"></i>
+                        </div>
+                        <p id="alertMessage" class="mb-0">操作完成</p>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="alertCancelButton">
+                        <i class="bi bi-x me-1"></i>取消
+                    </button>
+                    <button type="button" class="btn btn-primary" id="alertConfirmButton">
+                        <i class="bi bi-check me-1"></i>确定
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自定义加载提示 -->
+    <div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                    <p id="loadingMessage" class="mb-0">正在处理，请稍候...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
